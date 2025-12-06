@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+</head>
+
+<body>
+    <!-- Template: Header -->
+    <div id="tpl-header"></div>
+
+    <!-- Template: Nav -->
+    <div id="tpl-nav"></div>
+    <header class="bg-dark py-5 rounded-4 m-5">
+        <div class="container text-center py-5">
+            <h1 class="display-5 fw-bold mb-4 text-bg-dark">
+                Temukan Rumah Impian Anda <br> <span class="text-gold">Dengan Mudah</span>
+            </h1>
+            <p class="text-light fs-5 mb-5 mx-auto" style="max-width: 700px;">
+                Kami menyediakan berbagai pilihan properti terbaik dengan harga yang kompetitif dan lokasi yang
+                strategis.
+            </p>
+
+            <div class="card shadow-lg border-0 rounded-4 mx-auto p-2" style="max-width: 900px;">
+                <div class="card-body p-2 bg-ligh">
+                    <form class="row g-2 align-items-center" id="searchForm">
+                        <div class="col-md-5 position-relative">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i
+                                        class="fa-solid fa-location-dot text-secondary"></i></span>
+                                <input type="text" class="form-control bg-light border-0 py-2" id="searchLocation"
+                                    placeholder="Lokasi (mis: Jakarta Selatan)">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i
+                                        class="fa-solid fa-house text-secondary"></i></span>
+                                <select class="form-select bg-light border-0 py-2 text-secondary" id="searchType">
+                                    <option value="" selected="">Tipe Properti</option>
+                                    <option value="rumah">Rumah</option>
+                                    <option value="apartemen">Apartemen</option>
+                                    <option value="tanah">Tanah</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" id="btnSearch" class="btn btn-gold w-100 py-2 rounded-3 fw-medium">Cari</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="listings" class="py-5 bg-light text-bg-light rounded-4 m-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Properti Terbaru</h2>
+                    <p class="text-secondary mb-0">Pilihan terbaik minggu ini untuk Anda</p>
+                </div>
+                <a href="#" class="text-gold text-decoration-none fw-bold">Lihat Semua <i
+                        class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+
+            <div id="homeProductsGrid" class="row g-2 justify-content-center" style="width: auto;">
+                <!-- card display product home -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper bg-secondary position-relative">
+                            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                                alt="House">
+                            <span
+                                class="badge bg-gold position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill">Dijual</span>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold">Rumah Modern Minimalis</h5>
+                            <p class="card-text text-secondary small mb-3"><i class="fa-solid fa-map-pin me-1"></i>
+                                Serpong, Tangerang</p>
+
+                            <div class="d-flex justify-content-between border-top pt-3 mb-3 text-secondary small">
+                                <span><i class="fa-solid fa-bed text-gold"></i> 3 Bed</span>
+                                <span><i class="fa-solid fa-bath text-gold"></i> 2 Bath</span>
+                                <span><i class="fa-solid fa-ruler-combined text-gold"></i> 120m²</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-gold">Rp 1.5 M</span>
+                                <a class="btn btn-dark btn-sm rounded-3" href="./detailproperti.html?title=Rumah%20Modern%20Minimalis&type=rumah&price=1500000000&location=Serpong%2C%20Tangerang&beds=3&baths=2&size=120&image=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1564013799919-ab600027ffc6%3Fauto%3Dformat%26fit%3Dcrop%26w%3D1200%26q%3D80"><i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- end card display home -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper bg-secondary position-relative">
+                            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                                alt="House">
+                            <span
+                                class="badge bg-gold position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill">Dijual</span>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold">Rumah Modern Minimalis</h5>
+                            <p class="card-text text-secondary small mb-3"><i class="fa-solid fa-map-pin me-1"></i>
+                                Serpong, Tangerang</p>
+
+                            <div class="d-flex justify-content-between border-top pt-3 mb-3 text-secondary small">
+                                <span><i class="fa-solid fa-bed text-gold"></i> 3 Bed</span>
+                                <span><i class="fa-solid fa-bath text-gold"></i> 2 Bath</span>
+                                <span><i class="fa-solid fa-ruler-combined text-gold"></i> 120m²</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-gold">Rp 1.5 M</span>
+                                <a class="btn btn-dark btn-sm rounded-3" href="./detailproperti.html?title=Rumah%20Modern%20Minimalis&type=rumah&price=1500000000&location=Serpong%2C%20Tangerang&beds=3&baths=2&size=120&image=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1564013799919-ab600027ffc6%3Fauto%3Dformat%26fit%3Dcrop%26w%3D1200%26q%3D80"><i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-img-wrapper bg-secondary position-relative">
+                            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                                alt="House">
+                            <span
+                                class="badge bg-gold position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill">Dijual</span>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold">Villa Pinggir Kota</h5>
+                            <p class="card-text text-secondary small mb-3"><i class="fa-solid fa-map-pin me-1"></i>
+                                Bandung, Jawa Barat</p>
+
+                            <div class="d-flex justify-content-between border-top pt-3 mb-3 text-secondary small">
+                                <span><i class="fa-solid fa-bed text-gold"></i> 4 Bed</span>
+                                <span><i class="fa-solid fa-bath text-gold"></i> 3 Bath</span>
+                                <span><i class="fa-solid fa-ruler-combined text-gold"></i> 200m²</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-gold">Rp 3.2 M</span>
+                                <a class="btn btn-dark btn-sm rounded-3" href="./detailproperti.html?title=Villa%20Pinggir%20Kota&type=rumah&price=3200000000&location=Bandung%2C%20Jawa%20Barat&beds=4&baths=3&size=200&image=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1512917774080-9991f1c4c750%3Fauto%3Dformat%26fit%3Dcrop%26w%3D1200%26q%3D80"><i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-dark text-bg-dark rounded-4 m-5">
+        <div class="container text-center py-4">
+            <h2 class="fw-bold mb-5">Kenapa Memilih Kami?</h2>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 border-light shadow-sm rounded-4 p-4">
+                        <div class="card-body">
+                            <div class="icon-box bg-gold-light text-gold mx-auto mb-3">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <h4 class="fw-bold h5">Aman &amp; Terpercaya</h4>
+                            <p class="text-secondary small">Transaksi Anda dijamin aman dengan legalitas yang jelas dan
+                                terverifikasi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-light shadow-sm rounded-4 p-4">
+                        <div class="card-body">
+                            <div class="icon-box bg-gold-light text-gold mx-auto mb-3">
+                                <i class="fa-solid fa-percent"></i>
+                            </div>
+                            <h4 class="fw-bold h5">Harga Terbaik</h4>
+                            <p class="text-secondary small">Dapatkan penawaran harga terbaik di pasaran tanpa biaya
+                                tersembunyi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100 border-light shadow-sm rounded-4 p-4">
+                        <div class="card-body">
+                            <div class="icon-box bg-gold-light text-gold mx-auto mb-3">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <h4 class="fw-bold h5">Layanan 24/7</h4>
+                            <p class="text-secondary small">Tim support kami siap membantu Anda kapan saja untuk
+                                konsultasi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-light">
+        <div class="container py-4 text-center">
+            <h2 class="fw-bold mb-5">Apa Kata Mereka</h2>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100 p-4 rounded-4 text-start">
+                        <div class="text-warning small mb-3">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="fst-italic text-secondary mb-4">"Pelayanan sangat memuaskan, saya mendapatkan rumah
+                            impian saya dalam waktu kurang dari 2 minggu."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="rounded-circle"
+                                width="40" height="40">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">Budi Santoso</h6>
+                                <small class="text-secondary">Entrepreneur</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100 p-4 rounded-4 text-start">
+                        <div class="text-warning small mb-3">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="fst-italic text-secondary mb-4">"Proses administrasi dibantu sampai tuntas. Sangat
+                            merekomendasikan agen ini untuk keluarga baru."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User"
+                                class="rounded-circle" width="40" height="40">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">Siti Aminah</h6>
+                                <small class="text-secondary">Ibu Rumah Tangga</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4 d-none d-lg-block">
+                    <div class="card border-0 shadow-sm h-100 p-4 rounded-4 text-start">
+                        <div class="text-warning small mb-3">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                                class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="fst-italic text-secondary mb-4">"Listing properti sangat lengkap dan sesuai dengan
+                            foto. Terima kasih EstatePro!"</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://randomuser.me/api/portraits/men/85.jpg" alt="User" class="rounded-circle"
+                                width="40" height="40">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">Andi Wijaya</h6>
+                                <small class="text-secondary">Software Engineer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="bg-dark text-bg-dark rounded-4 m-5">
+        <div class="container py-5 ">
+            <h2 class="fw-bold text-center mb-2">Hubungi Kami</h2>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <div class="bg-light p-4 p-md-5 rounded-4 h-100 bg-dark text-bg-dark">
+                        <h3 class="h4 fw-bold mb-4">Kirim Pesan</h3>
+                        <form id="contactForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Nama Lengkap</label>
+                                <input type="text" class="form-control" id="name" placeholder="">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Email</label>
+                                <input type="email" class="form-control" id="email" placeholder="">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Telepon</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Pesan</label>
+                                <textarea class="form-control" id="message" rows="4"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 py-2 fw-bold">Kirim Pesan</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="d-flex flex-column gap-4 h-100 justify-content-center">
+                        <div class="d-flex gap-4 p-4 border rounded-4 shadow-sm hover-shadow">
+                            <div class="icon-box bg-gold-light text-gold flex-shrink-0"
+                                style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Telepon</h5>
+                                <p class="text-secondary mb-1">+62 812 3456 7890</p>
+                                <small class="text-muted">Senin - Jumat, 09:00 - 17:00</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-4 p-4 border rounded-4 shadow-sm">
+                            <div class="icon-box bg-gold-light text-gold flex-shrink-0"
+                                style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Email</h5>
+                                <p class="text-secondary mb-1">hello@estatepro.com</p>
+                                <small class="text-muted">Respon dalam 24 jam</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-4 p-4 border rounded-4 shadow-sm">
+                            <div class="icon-box bg-gold-light text-gold flex-shrink-0"
+                                style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                <i class="fa-solid fa-map"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Kantor Pusat</h5>
+                                <p class="text-secondary mb-1">Jl. Sudirman No. 123, Jakarta Pusat</p>
+                                <small class="text-muted">Indonesia, 10220</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Template: Footer -->
+    <div id="tpl-footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../script/script.js"></script>
+
+</body>
+
+</html>

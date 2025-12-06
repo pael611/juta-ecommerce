@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login — JUTA</title>
+  <link href="/asset/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/asset/css/theme.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="/asset/config/env.js"></script>
+  <script src="/script/env.js"></script>
+  <script src="/script/supabaseClient.js"></script>
+  <style>
+    body { background:#f5f6f8; }
+    .login-card { max-width: 420px; margin: 40px auto; background:#fff; border:1px solid #e0e0e0; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.03); }
+    .login-card .card-body { padding: 28px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:36px; height:36px; object-fit:contain; }
+    .btn-dark { background:#000; border:none; }
+    .form-label { font-weight:600; }
+  </style>
+</head>
+<body>
+  <!-- Template: Header & Nav -->
+  <div id="tpl-header"></div>
+  <div id="tpl-nav"></div>
+
+  <main class="container py-5">
+    <div class="login-card">
+      <div class="card-body">
+        <div class="brand mb-3 d-flex justify-content-between align-items-center">
+          <img src="/asset/img/logoJuta.png" alt="JUTA">
+          <h1 class="h5 fw-bold mb-0">Masuk Admin</h1>
+          <div class="d-flex gap-2" id="quickActions" style="display:none;">
+            <a class="btn btn-outline-dark btn-sm" href="./tambahpropertyadmin.html"><i class="fa-solid fa-gears me-1"></i> Halaman Admin</a>
+            <button class="btn btn-outline-danger btn-sm" id="btnLogout"><i class="fa-solid fa-right-from-bracket me-1"></i> Keluar</button>
+          </div>
+        </div>
+        <p class="text-secondary small mb-4">Gunakan akun admin untuk mengelola listing.</p>
+
+        <form id="adminLoginForm" class="row g-3">
+          <div class="col-12">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" placeholder="admin@contoh.com" required>
+          </div>
+          <div class="col-12">
+            <label for="password" class="form-label">Kata Sandi</label>
+            <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+          </div>
+          <div class="col-12 d-grid">
+            <button type="submit" class="btn btn-dark">Masuk</button>
+          </div>
+        </form>
+
+        <div class="d-flex justify-content-start align-items-center mt-3">
+          <button id="btnForgot" class="btn btn-link p-0">Lupa kata sandi?</button>
+        </div>
+
+        <p class="text-secondary small mt-2">Akun admin tidak dapat dibuat dari halaman ini. Hubungi administrator untuk pembuatan atau perubahan hak akses.</p>
+
+        <div id="loginAlert" class="mt-3" style="display:none;"></div>
+
+        <div class="mt-3 text-center">
+          <a href="/" class="text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Beranda</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Template: Footer -->
+  <div id="tpl-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Load templates
+      const load = (sel, path) => { const el = document.querySelector(sel); if (!el) return; fetch(path).then(r=>r.text()).then(h=>el.innerHTML=h).catch(console.error); };
+      load('#tpl-header', './template/header.html');
+      load('#tpl-nav', './template/nav.html');
+      load('#tpl-footer', './template/footer.html');
+
+      // Supabase client from shared factory
+      const sb = await window.getSupabase();
+
+      const form = document.getElementById('adminLoginForm');
+      const alertBox = document.getElementById('loginAlert');
+      const showAlert = (cls, msg) => { alertBox.className = `alert ${cls}`; alertBox.textContent = msg; alertBox.style.display = 'block'; };
+
+      // If already logged in, redirect
+      try {
+        const { data: { user } } = await sb.auth.getUser();
+        if (user) {
+          // Show quick actions: go to admin, logout
+          const qa = document.getElementById('quickActions');
+          qa.style.display = 'flex';
+          document.getElementById('btnLogout')?.addEventListener('click', async () => {
+            try { await sb.auth.signOut(); } catch {}
+            window.location.reload();
+          });
+          // Hide login form when already logged in
+          document.getElementById('adminLoginForm').style.display = 'none';
+          showAlert('alert-info', 'Anda sudah masuk. Gunakan tombol di kanan atas.');
+          return;
+        }
+      } catch {}
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+        const email = document.getElementById('email')?.value.trim();
+        const password = document.getElementById('password')?.value;
+        if (!email || !password) return;
+        try {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          // Optional: verify admin membership via `admins` table
+          try {
+            const { data: admins } = await sb.from('admins').select('user_id').eq('user_id', data.user.id).limit(1);
+            if (!admins || !admins.length) {
+              await sb.auth.signOut();
+              showAlert('alert-warning', 'Akun Anda belum terdaftar sebagai admin.');
+              return;
+            }
+          } catch {}
+          window.location.href = './tambahpropertyadmin.html';
+        } catch (err) {
+          console.error(err);
+          showAlert('alert-danger', 'Gagal masuk. Periksa email/sandi atau koneksi.');
+        }
+      });
+
+      // Forgot password (password reset email)
+      document.getElementById('btnForgot')?.addEventListener('click', async () => {
+        alertBox.style.display = 'none';
+        const email = document.getElementById('email')?.value.trim();
+        if (!email) { showAlert('alert-warning', 'Masukkan email untuk reset sandi.'); return; }
+        try {
+          const redirectTo = window.APP_ENV?.PASSWORD_RESET_REDIRECT_URL || (window.location.origin + '/pages/adminlogin.html');
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) throw error;
+          showAlert('alert-success', 'Email reset sandi telah dikirim.');
+        } catch (err) {
+          console.error(err);
+          showAlert('alert-danger', 'Gagal mengirim reset sandi.');
+        }
+      });
+
+      // No signup option on admin login.
+    });
+  </script>
+</body>
+</html>

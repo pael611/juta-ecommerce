@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Admin - Tambah Listing Tanah Baru | JUTA</title>
+	<link href="/asset/css/bootstrap.min.css" rel="stylesheet">
+	<link href="/asset/css/theme.css" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<script src="/asset/config/env.js"></script>
+	<script src="/script/env.js"></script>
+	<script src="/script/supabaseClient.js"></script>
+	<style>
+		:root { --bs-primary-gold: #FFC107; --bs-dark-header: #1a1a1a; }
+		body { background-color: #f5f6f8; color: #333; }
+		.form-card { background:#fff; border:1px solid #e0e0e0; border-radius:16px; padding:32px; box-shadow:0 2px 10px rgba(0,0,0,.03); }
+		.section-title { font-size:1.05rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+		.form-label { font-weight:600; font-size:.95rem; margin-bottom:6px; }
+		.required-star { color:#dc3545; margin-left:2px; }
+		.btn-action-save { background-color:#000; color:#fff; font-weight:600; padding:10px 24px; border-radius:8px; }
+		.btn-action-reset { background-color:#e9ecef; color:#000; font-weight:600; padding:10px 24px; border-radius:8px; border:none; }
+	</style>
+	<!-- Note: Header template will also inject its own assets; local links above ensure theme loads reliably. -->
+</head>
+<body>
+	<!-- Template: Header & Nav -->
+	<div id="tpl-header"></div>
+	<div id="tpl-nav"></div>
+
+	<main class="container my-4">
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Tambah Listing Tanah Baru</li>
+			</ol>
+		</nav>
+
+		<div class="d-flex align-items-center mb-2">
+			<i class="fa-solid fa-circle-plus fs-4 me-2"></i>
+			<h1 class="h4 fw-bold mb-0">Tambah Listing Tanah Baru</h1>
+		</div>
+		<p class="text-secondary small mb-4">Isi semua detail properti tanah dengan akurat untuk proses verifikasi dan pemasaran.</p>
+
+		<div class="form-card rounded-4">
+			<form id="adminAddLandForm" action="" method="POST" enctype="multipart/form-data" onsubmit="event.preventDefault();">
+				<!-- Informasi Umum Tanah -->
+				<div class="mb-5">
+					<h2 class="section-title"><i class="fa-solid fa-circle-info"></i> Informasi Umum Tanah</h2>
+					<div class="mb-3">
+						<label class="form-label">Judul Listing Tanah <span class="required-star">*</span></label>
+						<input id="fld_title" type="text" class="form-control" placeholder="Cth: Tanah Strategis Pusat Kota Dekat Tol" required>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Deskripsi Lengkap Tanah <span class="required-star">*</span></label>
+						<textarea id="fld_description" class="form-control" rows="4" placeholder="Jelaskan secara detail keunggulan, lokasi, dan potensial lahan." required></textarea>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Lokasi (Alamat Lengkap) <span class="required-star">*</span></label>
+						<input id="fld_address" type="text" class="form-control" placeholder="Cth: Jl. Sudirman No. 123, Jakarta Pusat" required>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Link Google Maps <span class="required-star">*</span></label>
+						<input id="fld_maps" type="url" class="form-control" placeholder="Cth: https://maps.app.goo.gl/abcdefg" required>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Luas Tanah (m²) <span class="required-star">*</span></label>
+							  <input id="fld_area" type="number" class="form-control" placeholder="Cth: 500" required>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Dimensi Tanah (P x L dalam meter)</label>
+							  <input id="fld_dimensions" type="text" class="form-control" placeholder="Cth: 20x25">
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Zonasi / Peruntukan <span class="required-star">*</span></label>
+							<select id="fld_zoning" class="form-select" required>
+								<option value="" selected disabled>Pilih Zonasi</option>
+								<option>Perumahan (Kuning)</option>
+								<option>Komersial (Merah)</option>
+								<option>Industri (Abu-abu)</option>
+								<option>Hijau / Pertanian</option>
+							</select>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Harga Jual (Rp) <span class="required-star">*</span></label>
+							  <input id="fld_price" type="number" class="form-control" placeholder="Cth: 5000000000" required>
+						</div>
+					</div>
+				</div>
+
+				<hr class="my-5 border-secondary-subtle">
+
+				<!-- Kelengkapan Berkas -->
+				<div class="mb-5">
+					<h2 class="section-title"><i class="fa-solid fa-file-contract"></i> Kelengkapan Berkas & Dokumen</h2>
+					<div class="mb-3">
+						<label class="form-label">Tipe Sertifikat <span class="required-star">*</span></label>
+						<select id="fld_cert_type" class="form-select w-50" required>
+							<option value="" selected disabled>Pilih Tipe Sertifikat</option>
+							<option>SHM (Sertifikat Hak Milik)</option>
+							<option>HGB (Hak Guna Bangunan)</option>
+							<option>Girik / Petok D</option>
+						</select>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Nomor Sertifikat</label>
+						<input id="fld_cert_number" type="text" class="form-control" placeholder="Nomor unik sertifikat">
+					</div>
+					<div class="mb-3">
+						<label class="form-label d-block">Status Dokumen Lainnya <span class="required-star">*</span></label>
+						<div class="form-check form-check-inline">
+							  <input class="form-check-input" type="checkbox" id="chk_imb">
+							  <label class="form-check-label small" for="chk_imb">IMB</label>
+						</div>
+						<div class="form-check form-check-inline">
+							  <input class="form-check-input" type="checkbox" id="chk_pbb">
+							  <label class="form-check-label small" for="chk_pbb">PBB Terakhir Lunas</label>
+						</div>
+						<div class="form-check form-check-inline">
+							  <input class="form-check-input" type="checkbox" id="chk_no_dispute">
+							  <label class="form-check-label small" for="chk_no_dispute">Bebas Sengketa</label>
+						</div>
+						<div class="form-check form-check-inline">
+							  <input class="form-check-input" type="checkbox" id="chk_road">
+							  <label class="form-check-label small" for="chk_road">Akses Jalan Memadai</label>
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Upload Dokumen Pendukung <span class="required-star">*</span></label>
+						<input id="fld_docs" type="file" class="form-control" multiple required>
+						<div class="form-text">Maks. 5MB per file. PDF, JPG, PNG.</div>
+					</div>
+				</div>
+
+				<hr class="my-5 border-secondary-subtle">
+
+				<!-- Gambar / Foto Tanah -->
+				<div class="mb-5">
+					<h2 class="section-title"><i class="fa-solid fa-camera"></i> Gambar / Foto Tanah</h2>
+					<div class="mb-3">
+						<label class="form-label">Upload Foto (Min. 3) <span class="required-star">*</span></label>
+						<input id="fld_photos" type="file" class="form-control" multiple required>
+						<div class="form-text">Sertakan berbagai sudut & akses jalan. Maks. 5MB.</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Link Video (Opsional)</label>
+						<input id="fld_video_url" type="url" class="form-control" placeholder="Cth: https://youtube.com/watch?v=abcdef">
+					</div>
+				</div>
+
+				<hr class="my-5 border-secondary-subtle">
+
+				<!-- Informasi Kontak Pemilik -->
+				<div class="mb-5">
+					<h2 class="section-title"><i class="fa-solid fa-address-card"></i> Informasi Kontak Pemilik Tanah</h2>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Nama Lengkap Pemilik <span class="required-star">*</span></label>
+							  <input id="fld_owner_name" type="text" class="form-control" required>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label class="form-label">No. Telepon Pemilik <span class="required-star">*</span></label>
+							  <input id="fld_owner_phone" type="tel" class="form-control" required>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Email Pemilik <span class="required-star">*</span></label>
+							  <input id="fld_owner_email" type="email" class="form-control" required>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Tipe ID Pemilik <span class="required-star">*</span></label>
+							<select id="fld_owner_id_type" class="form-select bg-light" required>
+								<option value="" selected disabled>Pilih Tipe ID</option>
+								<option>KTP</option>
+								<option>SIM</option>
+								<option>Paspor</option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Upload Scan KTP Pemilik <span class="required-star">*</span></label>
+						<input id="fld_owner_id_scan_file" type="file" class="form-control w-50" required>
+						<div class="form-text">Maks. 2MB. PDF, JPG, PNG. (Untuk demo, masukkan URL di bawah jika tanpa Storage)</div>
+						<input id="fld_owner_id_scan_url" type="url" class="form-control w-50 mt-2" placeholder="https://cdn.example.com/ktp.jpg">
+						<div class="form-text">Maks. 2MB. PDF, JPG, PNG.</div>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">NIK Pemilik <span class="required-star">*</span></label>
+						<input id="fld_owner_nik" type="text" class="form-control w-50" required>
+					</div>
+				</div>
+
+				<hr class="my-5 border-secondary-subtle">
+
+				<!-- Agen Penanggung Jawab -->
+				<div class="mb-4">
+					<h2 class="section-title"><i class="fa-solid fa-user-tie"></i> Agen JUTA Penanggung Jawab</h2>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label class="form-label">Nama Agen JUTA <span class="required-star">*</span></label>
+							  <input id="fld_agent_name" type="text" class="form-control" value="Budi Santoso" readonly>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label class="form-label">ID Agen <span class="required-star">*</span></label>
+							  <input id="fld_agent_code" type="text" class="form-control" value="JUTA001" readonly>
+						</div>
+					</div>
+				</div>
+
+				<div class="d-flex justify-content-end gap-2 pt-2">
+					<button type="submit" class="btn btn-action-save"><i class="fa-solid fa-upload me-2"></i> Publikasikan Listing</button>
+					<button type="reset" class="btn btn-action-reset"><i class="fa-solid fa-rotate-left me-2"></i> Reset Formulir</button>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<!-- Template: Footer -->
+	<div id="tpl-footer"></div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+	  document.addEventListener('DOMContentLoaded', async () => {
+	    // Ensure Supabase client via shared helper
+	    const sb = await (window.getSupabase ? window.getSupabase() : null);
+	    if (!sb) { alert('Supabase belum siap. Periksa konfigurasi env.'); return; }
+
+	    // Guard: require authenticated admin
+	    try {
+	      const { data: { user } } = await sb.auth.getUser();
+	      if (!user) {
+	        window.location.href = './adminlogin.html';
+	        return;
+	      }
+	      // Optional: check admins membership
+	      const { data: admins } = await sb.from('admins').select('user_id').eq('user_id', user.id).limit(1);
+	      if (!admins || !admins.length) {
+	        await sb.auth.signOut();
+	        window.location.href = './adminlogin.html';
+	        return;
+	      }
+	    } catch (e) {
+	      console.warn('Auth check failed:', e);
+	      window.location.href = './adminlogin.html';
+	      return;
+	    }
+
+	    // If passed guard, load the shared script for form logic
+	    const s = document.createElement('script');
+	    s.src = '/script/script.js';
+	    document.body.appendChild(s);
+
+			// Fallback: ensure submit never does raw POST and show clear errors
+			const form = document.getElementById('adminAddLandForm');
+			form?.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				try {
+					const sb = await (window.getSupabase ? window.getSupabase() : null);
+					if (!sb) throw new Error('Supabase client tidak siap. Periksa konfigurasi env.');
+
+					const get = (id) => document.getElementById(id);
+					const payload = {
+						title: get('fld_title')?.value || '',
+						description: get('fld_description')?.value || '',
+						address: get('fld_address')?.value || '',
+						google_maps_url: get('fld_maps')?.value || '',
+						land_area_m2: Number(get('fld_area')?.value || 0),
+						dimensions: get('fld_dimensions')?.value || null,
+						zoning: get('fld_zoning')?.value || null,
+						price_idr: Number(get('fld_price')?.value || 0),
+						certificate_type: get('fld_cert_type')?.value || null,
+						certificate_number: get('fld_cert_number')?.value || null,
+						doc_imb: Boolean(get('chk_imb')?.checked),
+						doc_pbb_paid: Boolean(get('chk_pbb')?.checked),
+						doc_no_dispute: Boolean(get('chk_no_dispute')?.checked),
+						doc_road_access: Boolean(get('chk_road')?.checked),
+						video_url: get('fld_video_url')?.value || null,
+						owner_name: get('fld_owner_name')?.value || '',
+						owner_phone: get('fld_owner_phone')?.value || '',
+						owner_email: get('fld_owner_email')?.value || '',
+						owner_id_type: get('fld_owner_id_type')?.value || '',
+						owner_id_scan_url: get('fld_owner_id_scan_url')?.value || '',
+						owner_nik: get('fld_owner_nik')?.value || '',
+						agent_name: get('fld_agent_name')?.value || 'Budi Santoso',
+						agent_code: get('fld_agent_code')?.value || 'JUTA001',
+					};
+
+					const { data, error } = await sb.from('listings').insert(payload).select('id');
+					if (error) throw error;
+					const newId = data?.[0]?.id;
+
+					// Upload photos to Storage and insert into listing_photos
+					const files = get('fld_photos')?.files || [];
+					if (newId && files.length) {
+						const bucket = window.APP_ENV?.SUPABASE_STORAGE_BUCKET_PHOTOS || 'listing-photos';
+						for (let i = 0; i < files.length; i++) {
+							const file = files[i];
+							const path = `listings/${newId}/${Date.now()}_${encodeURIComponent(file.name)}`;
+							const { error: upErr } = await sb.storage.from(bucket).upload(path, file, { upsert: false, cacheControl: '3600' });
+							if (upErr) { console.warn('Upload gagal:', upErr); continue; }
+							const { data: pub } = sb.storage.from(bucket).getPublicUrl(path);
+							await sb.from('listing_photos').insert({ listing_id: newId, photo_url: pub.publicUrl, sort_order: i });
+						}
+					}
+
+					// Optional docs upload (if provided via URL field)
+					const docFiles = get('fld_docs')?.files || [];
+					if (newId && docFiles.length) {
+						const bucketDocs = window.APP_ENV?.SUPABASE_STORAGE_BUCKET_DOCS || 'listing-docs';
+						for (let i = 0; i < docFiles.length; i++) {
+							const file = docFiles[i];
+							const path = `listings/${newId}/docs/${Date.now()}_${encodeURIComponent(file.name)}`;
+							const { error: upErr } = await sb.storage.from(bucketDocs).upload(path, file, { upsert: false, cacheControl: '3600' });
+							if (upErr) { console.warn('Upload dokumen gagal:', upErr); continue; }
+							const { data: pub } = sb.storage.from(bucketDocs).getPublicUrl(path);
+							await sb.from('listing_documents').insert({ listing_id: newId, doc_url: pub.publicUrl, doc_type: 'Dokumen' });
+						}
+					}
+
+					alert('Listing berhasil dipublikasikan. ID: ' + (newId || ''));
+					form.reset();
+				} catch (err) {
+					console.error('Insert error:', err);
+					alert('Gagal mempublikasikan listing. Periksa koneksi/izin RLS.');
+				}
+			});
+	  });
+	</script>
+</body>
+</html>

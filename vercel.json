@@ -1,0 +1,29 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/pages/index.html" },
+    { "source": "/products", "destination": "/pages/products.html" },
+    { "source": "/products/", "destination": "/pages/products.html" },
+    { "source": "/about", "destination": "/pages/about.html" },
+    { "source": "/about/", "destination": "/pages/about.html" },
+    { "source": "/service", "destination": "/pages/service.html" },
+    { "source": "/service/", "destination": "/pages/service.html" },
+    { "source": "/adminlogin", "destination": "/pages/adminlogin.html" },
+    { "source": "/adminlogin/", "destination": "/pages/adminlogin.html" },
+    { "source": "/tambahpropertyadmin", "destination": "/pages/tambahpropertyadmin.html" },
+    { "source": "/tambahpropertyadmin/", "destination": "/pages/tambahpropertyadmin.html" },
+    { "source": "/detailproperti", "destination": "/pages/detailproperti.html" },
+    { "source": "/detailproperti/", "destination": "/pages/detailproperti.html" }
+  ],
+  "headers": [
+    {
+      "source": "/asset/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/script/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    }
+  ]
+}
