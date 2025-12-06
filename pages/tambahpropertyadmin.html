@@ -4,12 +4,10 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Admin - Tambah Listing Tanah Baru | JUTA</title>
-	<link href="/asset/css/bootstrap.min.css" rel="stylesheet">
-	<link href="/asset/css/theme.css" rel="stylesheet">
+	<link href="../asset/css/bootstrap.min.css" rel="stylesheet">
+	<link href="../asset/css/theme.css" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-	<script src="/asset/config/env.js"></script>
-	<script src="/script/env.js"></script>
-	<script src="/script/supabaseClient.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 	<style>
 		:root { --bs-primary-gold: #FFC107; --bs-dark-header: #1a1a1a; }
 		body { background-color: #f5f6f8; color: #333; }
@@ -42,7 +40,7 @@
 		<p class="text-secondary small mb-4">Isi semua detail properti tanah dengan akurat untuk proses verifikasi dan pemasaran.</p>
 
 		<div class="form-card rounded-4">
-			<form id="adminAddLandForm" action="" method="POST" enctype="multipart/form-data" onsubmit="event.preventDefault();">
+			<form id="adminAddLandForm" enctype="multipart/form-data">
 				<!-- Informasi Umum Tanah -->
 				<div class="mb-5">
 					<h2 class="section-title"><i class="fa-solid fa-circle-info"></i> Informasi Umum Tanah</h2>
@@ -224,9 +222,10 @@
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script>
 	  document.addEventListener('DOMContentLoaded', async () => {
-	    // Ensure Supabase client via shared helper
-	    const sb = await (window.getSupabase ? window.getSupabase() : null);
-	    if (!sb) { alert('Supabase belum siap. Periksa konfigurasi env.'); return; }
+	    // Ensure Supabase client
+	    const SUPABASE_URL = 'https://lxnjtsxagmlveyztvund.supabase.co';
+	    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bmp0c3hhZ21sdmV5enR2dW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMjkwNzQsImV4cCI6MjA4MDYwNTA3NH0.eLAQjArxHnr39NP5KP1m5LcW_jiXTCFNys6msQyq-ME';
+	    const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 	    // Guard: require authenticated admin
 	    try {
@@ -250,83 +249,8 @@
 
 	    // If passed guard, load the shared script for form logic
 	    const s = document.createElement('script');
-	    s.src = '/script/script.js';
+	    s.src = '../script/script.js';
 	    document.body.appendChild(s);
-
-			// Fallback: ensure submit never does raw POST and show clear errors
-			const form = document.getElementById('adminAddLandForm');
-			form?.addEventListener('submit', async (e) => {
-				e.preventDefault();
-				try {
-					const sb = await (window.getSupabase ? window.getSupabase() : null);
-					if (!sb) throw new Error('Supabase client tidak siap. Periksa konfigurasi env.');
-
-					const get = (id) => document.getElementById(id);
-					const payload = {
-						title: get('fld_title')?.value || '',
-						description: get('fld_description')?.value || '',
-						address: get('fld_address')?.value || '',
-						google_maps_url: get('fld_maps')?.value || '',
-						land_area_m2: Number(get('fld_area')?.value || 0),
-						dimensions: get('fld_dimensions')?.value || null,
-						zoning: get('fld_zoning')?.value || null,
-						price_idr: Number(get('fld_price')?.value || 0),
-						certificate_type: get('fld_cert_type')?.value || null,
-						certificate_number: get('fld_cert_number')?.value || null,
-						doc_imb: Boolean(get('chk_imb')?.checked),
-						doc_pbb_paid: Boolean(get('chk_pbb')?.checked),
-						doc_no_dispute: Boolean(get('chk_no_dispute')?.checked),
-						doc_road_access: Boolean(get('chk_road')?.checked),
-						video_url: get('fld_video_url')?.value || null,
-						owner_name: get('fld_owner_name')?.value || '',
-						owner_phone: get('fld_owner_phone')?.value || '',
-						owner_email: get('fld_owner_email')?.value || '',
-						owner_id_type: get('fld_owner_id_type')?.value || '',
-						owner_id_scan_url: get('fld_owner_id_scan_url')?.value || '',
-						owner_nik: get('fld_owner_nik')?.value || '',
-						agent_name: get('fld_agent_name')?.value || 'Budi Santoso',
-						agent_code: get('fld_agent_code')?.value || 'JUTA001',
-					};
-
-					const { data, error } = await sb.from('listings').insert(payload).select('id');
-					if (error) throw error;
-					const newId = data?.[0]?.id;
-
-					// Upload photos to Storage and insert into listing_photos
-					const files = get('fld_photos')?.files || [];
-					if (newId && files.length) {
-						const bucket = window.APP_ENV?.SUPABASE_STORAGE_BUCKET_PHOTOS || 'listing-photos';
-						for (let i = 0; i < files.length; i++) {
-							const file = files[i];
-							const path = `listings/${newId}/${Date.now()}_${encodeURIComponent(file.name)}`;
-							const { error: upErr } = await sb.storage.from(bucket).upload(path, file, { upsert: false, cacheControl: '3600' });
-							if (upErr) { console.warn('Upload gagal:', upErr); continue; }
-							const { data: pub } = sb.storage.from(bucket).getPublicUrl(path);
-							await sb.from('listing_photos').insert({ listing_id: newId, photo_url: pub.publicUrl, sort_order: i });
-						}
-					}
-
-					// Optional docs upload (if provided via URL field)
-					const docFiles = get('fld_docs')?.files || [];
-					if (newId && docFiles.length) {
-						const bucketDocs = window.APP_ENV?.SUPABASE_STORAGE_BUCKET_DOCS || 'listing-docs';
-						for (let i = 0; i < docFiles.length; i++) {
-							const file = docFiles[i];
-							const path = `listings/${newId}/docs/${Date.now()}_${encodeURIComponent(file.name)}`;
-							const { error: upErr } = await sb.storage.from(bucketDocs).upload(path, file, { upsert: false, cacheControl: '3600' });
-							if (upErr) { console.warn('Upload dokumen gagal:', upErr); continue; }
-							const { data: pub } = sb.storage.from(bucketDocs).getPublicUrl(path);
-							await sb.from('listing_documents').insert({ listing_id: newId, doc_url: pub.publicUrl, doc_type: 'Dokumen' });
-						}
-					}
-
-					alert('Listing berhasil dipublikasikan. ID: ' + (newId || ''));
-					form.reset();
-				} catch (err) {
-					console.error('Insert error:', err);
-					alert('Gagal mempublikasikan listing. Periksa koneksi/izin RLS.');
-				}
-			});
 	  });
 	</script>
 </body>

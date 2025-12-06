@@ -1,5 +1,5 @@
-// Basic interactions for the landing page
-document.addEventListener('DOMContentLoaded', async function () {
+// Basic interactions for all pages (init runs even if script loads after DOMContentLoaded)
+async function appInit() {
 	// Load HTML templates into placeholders
 	const loadTemplate = (selector, relativePath) => {
 		const el = document.querySelector(selector);
@@ -68,38 +68,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 		});
 	}
 
-	// ===== Env loader + Supabase client and data fetching =====
+	// ===== Supabase client and data fetching for products =====
 	try {
-		// Load .env and Supabase JS (CDN). Header templates may not execute scripts, so we ensure here.
-		const loadEnv = async () => {
-			try {
-				const href = window.location.pathname || '';
-				const candidates = href.includes('/pages/')
-					? ['../.env', './.env']
-					: ['./.env', './pages/.env'];
-				let res = null;
-				for (const p of candidates) {
-					try { const r = await fetch(p); if (r.ok) { res = r; break; } } catch {}
-				}
-				if (!res) return null;
-				const text = await res.text();
-				const env = {};
-				text.split(/\r?\n/).forEach(line => {
-					const l = line.trim();
-					if (!l || l.startsWith('#')) return;
-					const eq = l.indexOf('=');
-					if (eq > -1) {
-						const k = l.slice(0, eq).trim();
-						const v = l.slice(eq + 1).trim();
-						env[k] = v;
-					}
-				});
-				window.APP_ENV = env;
-				return env;
-			} catch { return null; }
-		};
-
-		await (window.loadEnv ? window.loadEnv() : loadEnv());
+		// Ensure Supabase JS is loaded (CDN). Some pages inject header template via innerHTML which doesn't execute scripts.
 		const ensureSupabase = async () => {
 			if (window.supabase) return true;
 			return new Promise((resolve) => {
@@ -112,15 +83,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 			});
 		};
 
-		const SUPABASE_URL = window.APP_ENV?.SUPABASE_URL || 'https://lxnjtsxagmlveyztvund.supabase.co';
-		const SUPABASE_ANON_KEY = window.APP_ENV?.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bmp0c3hhZ21sdmV5enR2dW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMjkwNzQsImV4cCI6MjA4MDYwNTA3NH0.eLAQjArxHnr39NP5KP1m5LcW_jiXTCFNys6msQyq-ME';
-		let sb = null;
-		if (window.getSupabase) {
-			sb = await window.getSupabase();
-		} else {
-			const hasSb = await ensureSupabase();
-			sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-		}
+		const SUPABASE_URL = 'https://lxnjtsxagmlveyztvund.supabase.co';
+		const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bmp0c3hhZ21sdmV5enR2dW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMjkwNzQsImV4cCI6MjA4MDYwNTA3NH0.eLAQjArxHnr39NP5KP1m5LcW_jiXTCFNys6msQyq-ME';
+		const hasSb = await ensureSupabase();
+		const sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 		const currencyIDR = (n) => {
 			try { return new Intl.NumberFormat('id-ID').format(n); } catch { return String(n); }
@@ -141,7 +107,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 			<div class="col-md-6 col-lg-4">
 			  <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
 				<div class="card-img-wrapper bg-secondary position-relative">
-				  <img src="${image}" alt="${title} — ${location}" loading="lazy">
+				  <img src="${image}" alt="Properti">
 				  <span class="badge bg-gold position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill">Dijual</span>
 				</div>
 				<div class="card-body p-4">
@@ -213,8 +179,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 		const homeGrid = document.getElementById('homeProductsGrid');
 		const productsGrid = document.getElementById('productsGrid');
 
-		const showLoading = (el) => window.UI ? window.UI.showLoading(el) : (el ? el.innerHTML = '<div class="text-center w-100 py-3"><div class="spinner-border text-gold" role="status"></div></div>' : undefined);
-		const showError = (el, msg) => window.UI ? window.UI.showError(el, msg) : (el ? el.innerHTML = `<div class="alert alert-warning">${msg}</div>` : undefined);
+		const showLoading = (el) => { if (el) el.innerHTML = '<div class="text-center w-100 py-3"><div class="spinner-border text-gold" role="status"></div></div>'; };
+		const showError = (el, msg) => { if (el) el.innerHTML = `<div class="alert alert-warning">${msg}</div>`; };
 
 		(async () => {
 			try {
@@ -266,6 +232,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 					alert('Supabase belum siap. Periksa koneksi CDN atau kunci proyek.');
 					return;
 				}
+				// UI state: disable button and show saving
+				const submitBtn = adminForm.querySelector('button[type="submit"]');
+				const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+				if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...'; }
 				const get = (id) => document.getElementById(id);
 				const payload = {
 					title: get('fld_title')?.value || '',
@@ -299,7 +269,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 					// Upload photos to Storage and insert into listing_photos
 					const files = get('fld_photos')?.files || [];
 					if (newId && files.length) {
-						const bucket = window.APP_ENV?.SUPABASE_STORAGE_BUCKET_PHOTOS || 'listing-photos';
+						const bucket = 'listing-photos';
 						for (let i = 0; i < files.length; i++) {
 							const file = files[i];
 							const path = `listings/${newId}/${Date.now()}_${encodeURIComponent(file.name)}`;
@@ -309,15 +279,25 @@ document.addEventListener('DOMContentLoaded', async function () {
 							await sb.from('listing_photos').insert({ listing_id: newId, photo_url: pub.publicUrl, sort_order: i });
 						}
 					}
-					alert('Listing berhasil dipublikasikan. ID: ' + (newId || ''));
-					adminForm.reset();
+					// Success: redirect to detail page
+					window.location.href = `/pages/detailproperti.html?id=${newId}`;
 				} catch (err) {
 					console.error('Insert error:', err);
-					alert('Gagal mempublikasikan listing. Periksa koneksi/izin RLS.');
+					const msg = err?.message || err?.error_description || 'Gagal mempublikasikan listing. Periksa koneksi/izin RLS.';
+					alert(msg);
+				}
+				finally {
+					if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
 				}
 			});
 		}
 	} catch (err) {
 		console.error('Supabase init/render error:', err);
 	}
-});
+}
+
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', appInit);
+} else {
+	appInit();
+}

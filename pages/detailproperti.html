@@ -4,11 +4,9 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Detail Properti — eCommerce</title>
-		<link href="/asset/css/bootstrap.min.css" rel="stylesheet">
-		<link href="/asset/css/theme.css" rel="stylesheet">
-		<script src="/asset/config/env.js"></script>
-		<script src="/script/env.js"></script>
-		<script src="/script/supabaseClient.js"></script>
+		<link href="../asset/css/bootstrap.min.css" rel="stylesheet">
+		<link href="../asset/css/theme.css" rel="stylesheet">
+		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 	</head>
 	<body>
 		<!-- Template: Header -->
@@ -20,7 +18,7 @@
 		<main class="container py-4">
 			<nav aria-label="breadcrumb" class="mb-3">
 				<ol class="breadcrumb">
-					<li class="breadcrumb-item"><a href="/products">Produk</a></li>
+					<li class="breadcrumb-item"><a href="/pages/products.html">Produk</a></li>
 					<li class="breadcrumb-item active" id="breadcrumbTitle" aria-current="page">Detail</li>
 				</ol>
 			</nav>
@@ -159,10 +157,9 @@
 				let beds = null, baths = null, size = null;
 				let image = null;
 
-								if (id) {
+				if (id && window.supabase) {
 					try {
-										const sb = await window.getSupabase();
-										if (!sb) throw new Error('Supabase client not ready');
+						const sb = window.supabase.createClient('https://lxnjtsxagmlveyztvund.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bmp0c3hhZ21sdmV5enR2dW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwMjkwNzQsImV4cCI6MjA4MDYwNTA3NH0.eLAQjArxHnr39NP5KP1m5LcW_jiXTCFNys6msQyq-ME');
 						const { data, error } = await sb.from('listings').select('id,title,description,address,google_maps_url,land_area_m2,price_idr,zoning,certificate_type,certificate_number,doc_imb,doc_pbb_paid,doc_no_dispute,doc_road_access,video_url,agent_name,agent_code').eq('id', id).single();
 						if (!error && data) {
 							title = data.title || title;
@@ -194,7 +191,7 @@
 							image = photos?.[0]?.photo_url || null;
 							const thumbs = document.getElementById('thumbs');
 							if (thumbs) {
-								const list = (photos || []).map((p, i) => `<button class="btn p-0 border-0" data-src="${p.photo_url}" aria-label="thumbnail ${i+1}"><img src="${p.photo_url}" alt="Foto ${i+1} — ${title}" class="rounded" style="width:88px;height:66px;object-fit:cover;" loading="lazy"></button>`).join('');
+								const list = (photos || []).map((p, i) => `<button class="btn p-0 border-0" data-src="${p.photo_url}" aria-label="thumbnail ${i+1}"><img src="${p.photo_url}" class="rounded" style="width:88px;height:66px;object-fit:cover;"></button>`).join('');
 								thumbs.innerHTML = list || '<div class="text-secondary small">Belum ada foto untuk listing ini.</div>';
 							}
 							// documents list (optional)
@@ -239,7 +236,7 @@
 				imgEl.alt = title;
 
 				// WhatsApp link
-				const agentNumber = (window.APP_ENV?.WHATSAPP_AGENT_NUMBER || '6281234567890');
+				const agentNumber = '6281234567890';
 				const msgParts = [
 					`Halo, saya tertarik dengan properti: ${title}.`,
 					type && `Tipe: ${type}`,
