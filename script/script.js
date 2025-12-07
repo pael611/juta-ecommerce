@@ -226,17 +226,43 @@ async function appInit() {
 		// ===== Admin: submit form to Supabase (basic insert) =====
 		const adminForm = document.getElementById('adminAddLandForm');
 		if (adminForm) {
+			// Enhance image input UX: enforce max 3 selection and show count
+			const imgInput = document.getElementById('fld_photos');
+			if (imgInput) {
+				imgInput.setAttribute('accept', 'image/*');
+				imgInput.addEventListener('change', () => {
+					const count = imgInput.files?.length || 0;
+					// Show simple feedback via aria-label/title
+					imgInput.title = `Dipilih ${count} file (maks 3)`;
+					if (count > 3) {
+						alert('Maksimal 3 gambar. Pilih hingga 3 file.');
+						// Reset selection to prevent over-limit
+						imgInput.value = '';
+					}
+				});
+			}
 			adminForm.addEventListener('submit', async (e) => {
 				e.preventDefault();
 				if (!sb) {
 					alert('Supabase belum siap. Periksa koneksi CDN atau kunci proyek.');
 					return;
 				}
+				// Validate minimal/maksimal jumlah foto (min 1, max 3)
+				const get = (id) => document.getElementById(id);
+				const filesInput = get('fld_photos');
+				const files = filesInput?.files || [];
+				if (!files.length || files.length < 1) {
+					alert('Unggah minimal 1 gambar untuk listing.');
+					return;
+				}
+				if (files.length > 3) {
+					alert('Maksimal 3 gambar per listing. Pilih hingga 3 file.');
+					return;
+				}
 				// UI state: disable button and show saving
 				const submitBtn = adminForm.querySelector('button[type="submit"]');
 				const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
 				if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...'; }
-				const get = (id) => document.getElementById(id);
 				const payload = {
 					title: get('fld_title')?.value || '',
 					description: get('fld_description')?.value || '',
@@ -267,20 +293,34 @@ async function appInit() {
 					if (error) throw error;
 					const newId = data?.[0]?.id;
 					// Upload photos to Storage and insert into listing_photos
-					const files = get('fld_photos')?.files || [];
 					if (newId && files.length) {
 						const bucket = 'listing-photos';
 						for (let i = 0; i < files.length; i++) {
 							const file = files[i];
 							const path = `listings/${newId}/${Date.now()}_${encodeURIComponent(file.name)}`;
-							const { error: upErr } = await sb.storage.from(bucket).upload(path, file, { upsert: false, cacheControl: '3600' });
+							// Pastikan tipe file didukung (gambar)
+							const isImage = file.type.startsWith('image/');
+							if (!isImage) {
+								console.warn('File bukan gambar, dilewati:', file.name);
+								continue;
+							}
+							const { error: upErr } = await sb.storage.from(bucket).upload(path, file, {
+								upsert: false,
+								cacheControl: '3600',
+								contentType: file.type || 'image/jpeg'
+							});
 							if (upErr) { console.warn('Upload gagal:', upErr); continue; }
 							const { data: pub } = sb.storage.from(bucket).getPublicUrl(path);
 							await sb.from('listing_photos').insert({ listing_id: newId, photo_url: pub.publicUrl, sort_order: i });
 						}
+						// Jika tidak ada yang terunggah (semua gagal), beri peringatan
+						const { data: photosAfter } = await sb.from('listing_photos').select('id').eq('listing_id', newId);
+						if (!photosAfter || !photosAfter.length) {
+							alert('Gambar gagal diunggah ke bucket. Periksa izin Storage/RLS.');
+						}
 					}
 					// Success: redirect to detail page
-					window.location.href = `/pages/detailproperti.html?id=${newId}`;
+					window.location.href = `/detailproperti.html?id=${newId}`;
 				} catch (err) {
 					console.error('Insert error:', err);
 					const msg = err?.message || err?.error_description || 'Gagal mempublikasikan listing. Periksa koneksi/izin RLS.';
